@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"Ember 主界面权限：仅主 WebView 拥有核心事件能力；标签页子 WebView 不授予任何 IPC 权限。","local":true,"windows":["main"],"permissions":["core:default"]}}

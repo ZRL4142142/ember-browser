@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# 链接 Android aarch64 目标：x86_64 宿主直接使用 NDK 自带 clang；
+# aarch64 宿主使用系统原生 clang + NDK sysroot（NDK 预编译工具链为 x86_64）。
+SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/opt/android-sdk}}"
+NDK="${NDK_HOME:-${ANDROID_NDK_HOME:-$SDK_ROOT/ndk/27.0.12077973}}"
+API="${EMBER_ANDROID_API:-24}"
+PREBUILT="$NDK/toolchains/llvm/prebuilt/linux-x86_64"
+ARCH="$(uname -m)"
+if [ "$ARCH" = "x86_64" ] || [ "$ARCH" = "amd64" ]; then
+  exec "$PREBUILT/bin/clang" --target="aarch64-linux-android$API" "$@"
+fi
+CLANG="${ANDROID_CLANG:-/usr/bin/clang}"
+exec "$CLANG" --target="aarch64-linux-android$API" \
+  --sysroot="$PREBUILT/sysroot" \
+  -resource-dir="$PREBUILT/lib/clang/18" \
+  -fuse-ld=lld "$@"
